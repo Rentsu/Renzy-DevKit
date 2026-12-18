@@ -49,6 +49,15 @@ public final class NativeCore {
         return strictUtf8(run(3, before, after, 0, 0));
     }
 
+    public static String inspect(String text) throws CharacterCodingException {
+        return strictUtf8(run(4, text, "", 0, 0));
+    }
+
+    public static String hex(String text, boolean decode)
+            throws CharacterCodingException {
+        return strictUtf8(run(decode ? 6 : 5, text, "", 0, 0));
+    }
+
     private static byte[] run(
             int tool, String input, String second, int first, int last
     ) {

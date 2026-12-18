@@ -33,6 +33,7 @@ expected = {
     "ic_chevron_down", "ic_search", "ic_copy", "ic_json",
     "ic_base64", "ic_regex", "ic_number", "ic_diff",
     "ic_hash", "ic_uuid", "ic_color", "ic_devkit",
+    "ic_url", "ic_timestamp", "ic_jwt", "ic_html", "ic_inspect", "ic_hex",
 }
 check(references == expected, "all expected icon references")
 for name in sorted(references):
@@ -54,14 +55,15 @@ for name in sorted(references):
 
 spec = java["ToolSpec"]
 check("final String symbol" not in spec, "no glyph placeholders in tool spec")
-for kind in ["JSON", "BASE64", "REGEX", "NUMBER", "DIFF", "HASH", "UUID", "COLOR"]:
+for kind in ["JSON", "BASE64", "REGEX", "NUMBER", "DIFF", "HASH", "UUID", "COLOR",
+             "URL", "TIMESTAMP", "JWT", "HTML", "INSPECT", "HEX"]:
     check(f"case {kind}: resource = R.drawable.ic_{kind.lower()};" in java["DevKitUi"],
           f"tool mapped: {kind}")
 check("button.setContentDescription(label)" in java["DevKitUi"], "accessible icon buttons")
 check("button.setMinimumHeight(dp(48))" in java["DevKitUi"], "minimum touch target")
 check("resultCount.setText(toolCount(populate(grid, search)))" in java["MainActivity"],
       "visible result count")
-check("Build 002" in java["MainActivity"], "visible build")
-check("versionCode 2" in (ROOT / "app" / "build.gradle").read_text(), "version code")
-check("versionName '0.1.1'" in (ROOT / "app" / "build.gradle").read_text(), "version name")
+check("Build 003" in java["MainActivity"], "visible build")
+check("versionCode 3" in (ROOT / "app" / "build.gradle").read_text(), "version code")
+check("versionName '0.1.2'" in (ROOT / "app" / "build.gradle").read_text(), "version name")
 print(f"Static UI/resource checks passed: {checks}")

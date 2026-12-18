@@ -75,6 +75,12 @@ final class ToolPage {
             case HASH: createHash(panel); break;
             case UUID: createUuid(panel); break;
             case COLOR: createColor(panel); break;
+            case URL: createExtra(panel); break;
+            case TIMESTAMP: createExtra(panel); break;
+            case JWT: createExtra(panel); break;
+            case HTML: createExtra(panel); break;
+            case INSPECT: createExtra(panel); break;
+            case HEX: createExtra(panel); break;
             default: throw new IllegalArgumentException("Unknown tool");
         }
         buildOutput();
@@ -353,6 +359,56 @@ final class ToolPage {
                 } catch (IllegalArgumentException error) {
                     fail(error.getMessage());
                 }
+            }
+        });
+    }
+
+    private void createExtra(LinearLayout panel) {
+        final String[] modes;
+        switch (spec) {
+            case URL:
+                modes = new String[]{"Encode component", "Decode component"};
+                break;
+            case TIMESTAMP:
+                modes = new String[]{"Seconds to UTC", "Milliseconds to UTC",
+                        "UTC to seconds", "UTC to milliseconds"};
+                break;
+            case HTML:
+                modes = new String[]{"Escape", "Unescape"};
+                break;
+            case HEX:
+                modes = new String[]{"Text to hex", "Hex to UTF-8"};
+                break;
+            default:
+                modes = new String[]{"Inspect"};
+        }
+        final EditText input = field(panel, "Input",
+                spec == ToolSpec.TIMESTAMP ? "0 or ISO-8601 UTC date" : "Enter input",
+                5, spec == ToolSpec.HEX ? 393216 : 131072, true);
+        final Spinner mode = selector(panel, "Action", modes, 0);
+        if (spec == ToolSpec.JWT) {
+            ui.add(panel, ui.text("Inspection only. Signatures are not verified.",
+                    12, ui.theme.muted, false), 8);
+        }
+        action(panel, "Process input", true, new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                final String text = input.getText().toString();
+                final int choice = mode.getSelectedItemPosition();
+                perform(new Job() {
+                    @Override
+                    public Result run() throws Exception {
+                        switch (spec) {
+                            case URL: return new Result(ExtraTools.url(text, choice == 1));
+                            case TIMESTAMP: return new Result(ExtraTools.timestamp(text, choice));
+                            case JWT: return new Result(ExtraTools.jwt(text));
+                            case HTML: return new Result(ExtraTools.html(text, choice == 0));
+                            case INSPECT: return new Result(NativeCore.inspect(text));
+                            case HEX: return new Result(NativeCore.hex(text, choice == 1));
+                            default: throw new IllegalArgumentException("Unknown tool");
+                        }
+                    }
+                });
             }
         });
     }

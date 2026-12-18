@@ -165,7 +165,7 @@ public final class MainActivity extends Activity {
 
         String engine = NativeCore.available()
                 ? "C++ native engine ready" : "C++ engine not loaded";
-        ui.add(body, ui.text(engine + " · Build 002", 12, theme.muted, false), 20);
+        ui.add(body, ui.text(engine + " · Build 003", 12, theme.muted, false), 20);
     }
 
     private static String toolCount(int count) {

@@ -1,6 +1,7 @@
 #include <jni.h>
 
 #include "devkit_core.hpp"
+#include "extra_core.hpp"
 
 #include <exception>
 #include <stdexcept>
@@ -11,8 +12,8 @@ namespace {
 std::string read_bytes(JNIEnv* env, jbyteArray array) {
     if (!array) throw std::invalid_argument("Missing input.");
     const jsize length = env->GetArrayLength(array);
-    if (length > 262144) {
-        throw std::invalid_argument("Native input exceeds 256 KiB.");
+    if (length > 393216) {
+        throw std::invalid_argument("Native input exceeds 384 KiB.");
     }
     std::string result(static_cast<std::size_t>(length), '\0');
     if (length > 0) {
@@ -60,6 +61,15 @@ Java_com_renzy_devkit_NativeCore_runNative(
                 break;
             case 3:
                 result = line_diff(data, read_bytes(env, second));
+                break;
+            case 4:
+                result = inspect_text(data);
+                break;
+            case 5:
+                result = hex_encode(data);
+                break;
+            case 6:
+                result = hex_decode(data);
                 break;
             default:
                 throw std::invalid_argument("Unknown native tool.");

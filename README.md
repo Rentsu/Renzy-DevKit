@@ -2,7 +2,7 @@
 
 An offline Android toolbox for developers.
 
-**v0.1.1 · Build 002** · Java 8 · C++17 · Android 8.0+
+**v0.1.2 · Build 003** · Java 8 · C++17 · Android 8.0+
 
 ## Tools
 
@@ -74,3 +74,14 @@ for the full script), and Python 3 are required.
 - Actual Android compilation, JNI loading and device testing are pending.
 
 License selection is pending before public release.
+
+### Build 003 additions
+
+- URL component encoder/decoder (RFC 3986)
+- Unix timestamp converter (UTC, seconds and milliseconds)
+- JWT decoder (inspection only; no signature verification)
+- HTML escape/unescape (common entities)
+- Text inspector (UTF-8 bytes, code points, ASCII whitespace tokens, lines)
+- Hex converter (UTF-8 text and hexadecimal bytes)
+
+Android device verification remains pending.
