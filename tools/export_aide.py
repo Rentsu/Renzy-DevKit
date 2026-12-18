@@ -14,8 +14,8 @@ def export(destination):
     replacement = (
         '<manifest xmlns:android="http://schemas.android.com/apk/res/android"\n'
         '    package="com.renzy.devkit"\n'
-        '    android:versionCode="1"\n'
-        '    android:versionName="0.1.0">\n'
+        '    android:versionCode="2"\n'
+        '    android:versionName="0.1.1">\n'
         '    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>'
     )
     assert original in manifest
@@ -33,7 +33,7 @@ def export(destination):
         archive.writestr(
             folder + "README.md",
             "# Renzy DevKit — AIDE\n\n"
-            "v0.1.0 · Build 001\n\n"
+            "v0.1.1 · Build 002\n\n"
             "Open this folder as a classic Android project in AIDE. "
             "SDK 34 and an NDK supporting C++17 are required. "
             "Use the native build configuration in jni/Android.mk and "

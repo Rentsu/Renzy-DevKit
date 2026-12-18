@@ -2,7 +2,7 @@
 
 An offline Android toolbox for developers.
 
-**v0.1.0 · Build 001** · Java 8 · C++17 · Android 8.0+
+**v0.1.1 · Build 002** · Java 8 · C++17 · Android 8.0+
 
 ## Tools
 
@@ -17,10 +17,17 @@ An offline Android toolbox for developers.
 | UUID generator | 1–100 random version 4 UUIDs | Java |
 | Color converter | RGB picker, HEX, ARGB, RGB and HSL output | Java |
 
-Nine appearance palettes, searchable tool grid, selectable results and
-clipboard copying. No Internet permission or external runtime libraries.
+Nine appearance palettes, native vector icons, adaptive equal-height
+tool cards, searchable tool grid, selectable results and clipboard copying. No Internet permission or external runtime libraries.
 
 ## Build
+
+### CodeAssist
+
+Clone this repository, open the project and build with a compatible
+Android SDK and NDK. The main project uses Gradle and CMake; classic
+ndk-build configuration is included in the C++ directory.
+CodeAssist build compatibility is pending on-device verification.
 
 ### Android Studio
 

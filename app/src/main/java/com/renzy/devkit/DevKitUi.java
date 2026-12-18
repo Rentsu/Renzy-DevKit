@@ -3,6 +3,7 @@ package com.renzy.devkit;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.text.InputFilter;
@@ -14,6 +15,8 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -76,6 +79,77 @@ final class DevKitUi {
         parent.addView(view, params);
     }
 
+    void weightedTile(LinearLayout parent, View view, int left) {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, 1f
+        );
+        params.leftMargin = dp(left);
+        parent.addView(view, params);
+    }
+
+    ImageView icon(int resource, int tint) {
+        ImageView image = new ImageView(context);
+        image.setImageResource(resource);
+        image.setImageTintList(ColorStateList.valueOf(tint));
+        image.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return image;
+    }
+
+    ImageView toolIcon(ToolSpec tool) {
+        final int resource;
+        switch (tool) {
+            case JSON: resource = R.drawable.ic_json; break;
+            case BASE64: resource = R.drawable.ic_base64; break;
+            case REGEX: resource = R.drawable.ic_regex; break;
+            case NUMBER: resource = R.drawable.ic_number; break;
+            case DIFF: resource = R.drawable.ic_diff; break;
+            case HASH: resource = R.drawable.ic_hash; break;
+            case UUID: resource = R.drawable.ic_uuid; break;
+            case COLOR: resource = R.drawable.ic_color; break;
+            default: throw new IllegalArgumentException("Unknown tool");
+        }
+        ImageView image = icon(resource, theme.accent);
+        image.setBackground(shape(theme.selected, 0, 12));
+        image.setPadding(dp(10), dp(10), dp(10), dp(10));
+        return image;
+    }
+
+    ImageButton iconButton(int resource, String label) {
+        ImageButton button = new ImageButton(context);
+        button.setImageResource(resource);
+        button.setImageTintList(ColorStateList.valueOf(theme.accent));
+        button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        button.setBackground(ripple(theme.panel, theme.border, 13));
+        button.setPadding(dp(12), dp(12), dp(12), dp(12));
+        button.setMinimumWidth(dp(48));
+        button.setMinimumHeight(dp(48));
+        button.setContentDescription(label);
+        button.setTooltipText(label);
+        button.setFocusable(true);
+        button.setElevation(0);
+        button.setStateListAnimator(null);
+        return button;
+    }
+
+    Drawable tintedIcon(int resource, int color, int size) {
+        Drawable drawable = context.getDrawable(resource).mutate();
+        drawable.setTint(color);
+        drawable.setBounds(0, 0, dp(size), dp(size));
+        return drawable;
+    }
+
+    EditText searchInput(String hint) {
+        EditText field = input(hint, 1, 80, false);
+        field.setCompoundDrawablesRelative(
+                tintedIcon(R.drawable.ic_search, theme.muted, 20),
+                null, null, null
+        );
+        field.setCompoundDrawablePadding(dp(10));
+        field.setMinimumHeight(dp(48));
+        return field;
+    }
+
     TextView text(String text, float size, int color, boolean bold) {
         TextView view = new TextView(context);
         view.setText(text);
@@ -105,6 +179,7 @@ final class DevKitUi {
         button.setTextSize(15);
         button.setTextColor(primary ? theme.ink : theme.accent);
         button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        button.setGravity(Gravity.CENTER);
         button.setMinimumHeight(dp(48));
         button.setMinHeight(dp(48));
         button.setPadding(dp(15), dp(9), dp(15), dp(9));
@@ -123,11 +198,13 @@ final class DevKitUi {
         view.setTextSize(15);
         view.setBackground(shape(theme.panel, theme.border, 13));
         view.setPadding(dp(14), dp(12), dp(14), dp(12));
-        view.setGravity(Gravity.TOP | Gravity.START);
+        view.setGravity((lines == 1 ? Gravity.CENTER_VERTICAL : Gravity.TOP)
+                | Gravity.START);
         view.setInputType(InputType.TYPE_CLASS_TEXT
                 | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
                 | (lines > 1 ? InputType.TYPE_TEXT_FLAG_MULTI_LINE : 0));
         view.setSingleLine(lines == 1);
+        if (lines == 1) view.setMinimumHeight(dp(48));
         view.setMinLines(lines);
         view.setMaxLines(lines == 1 ? 1 : Math.max(lines, 8));
         view.setFilters(new InputFilter[]{new InputFilter.LengthFilter(maxChars)});
@@ -156,9 +233,13 @@ final class DevKitUi {
         ) {
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
-                TextView label = text(getItem(position) + "  ▾", 14, theme.text, true);
+                TextView label = text(getItem(position), 14, theme.text, true);
                 label.setMinHeight(dp(48));
-                label.setGravity(Gravity.CENTER_VERTICAL);
+                label.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+                label.setCompoundDrawablesRelative(null, null,
+                        tintedIcon(R.drawable.ic_chevron_down, theme.muted, 20),
+                        null);
+                label.setCompoundDrawablePadding(dp(10));
                 return label;
             }
 

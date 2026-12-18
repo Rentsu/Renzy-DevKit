@@ -27,3 +27,5 @@ for file in files:
     ET.parse(file)
 print(f"XML files parsed: {len(files)}")
 PY
+
+python3 tests/ui_resources.py

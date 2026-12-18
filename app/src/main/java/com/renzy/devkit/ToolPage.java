@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.SeekBar;
@@ -46,7 +47,7 @@ final class ToolPage {
     private TextView status;
     private TextView output;
     private View swatch;
-    private Button copy;
+    private ImageButton copy;
     private Button hashFile;
     private Uri selectedFile;
     private String resultText = "";
@@ -362,10 +363,9 @@ final class ToolPage {
         LinearLayout heading = ui.row();
         TextView title = ui.text("Result", 19, ui.theme.text, true);
         ui.weighted(heading, title, 0);
-        copy = ui.button("Copy", false);
+        copy = ui.iconButton(R.drawable.ic_copy, "Copy result");
         copy.setEnabled(false);
         copy.setAlpha(0.5f);
-        copy.setMinimumWidth(ui.dp(80));
         copy.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -384,7 +384,11 @@ final class ToolPage {
                 }
             }
         });
-        heading.addView(copy);
+        LinearLayout.LayoutParams copyParams = new LinearLayout.LayoutParams(
+                ui.dp(48), ui.dp(48)
+        );
+        copyParams.leftMargin = ui.dp(8);
+        heading.addView(copy, copyParams);
         ui.add(panel, heading, 0);
         status = ui.text("Ready", 13, ui.theme.muted, false);
         ui.add(panel, status, 10);

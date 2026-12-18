@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
-import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -17,8 +16,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
 import android.content.Context;
-import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -79,40 +79,41 @@ public final class MainActivity extends Activity {
         LinearLayout header = ui.row();
         header.setPadding(ui.dp(18), ui.dp(12), ui.dp(18), ui.dp(12));
         if (!home) {
-            Button back = ui.button("‹", false);
-            back.setContentDescription("Back to tools");
-            back.setTextSize(24);
-            back.setMinWidth(ui.dp(48));
+            ImageButton back = ui.iconButton(R.drawable.ic_back, "Back to tools");
             back.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
                     showHome();
                 }
             });
-            header.addView(back, new LinearLayout.LayoutParams(ui.dp(52), ui.dp(48)));
+            header.addView(back, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
         } else {
-            TextView mark = ui.text("</>", 19, theme.ink, true);
-            mark.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-            mark.setGravity(Gravity.CENTER);
-            mark.setBackground(ui.shape(theme.fill, 0, 13));
+            ImageView mark = new ImageView(this);
+            mark.setImageResource(R.drawable.ic_devkit);
+            mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
             mark.setContentDescription("Renzy DevKit logo");
-            header.addView(mark, new LinearLayout.LayoutParams(ui.dp(54), ui.dp(54)));
+            header.addView(mark, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
         }
         LinearLayout heading = ui.column();
+        heading.setGravity(Gravity.CENTER_VERTICAL);
         ui.add(heading, ui.text(title, 23, theme.text, true), 0);
         ui.add(heading, ui.text(subtitle, 12, theme.muted, false), 5);
         ui.weighted(header, heading, 12);
         if (home) {
-            Button settings = ui.button("⚙", false);
-            settings.setContentDescription("Appearance and settings");
-            settings.setTextSize(24);
+            ImageButton settings = ui.iconButton(
+                    R.drawable.ic_settings, "Appearance and settings"
+            );
             settings.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
                     showSettings();
                 }
             });
-            header.addView(settings, new LinearLayout.LayoutParams(ui.dp(52), ui.dp(48)));
+            LinearLayout.LayoutParams action = new LinearLayout.LayoutParams(
+                    ui.dp(48), ui.dp(48)
+            );
+            action.leftMargin = ui.dp(12);
+            header.addView(settings, action);
         }
         ui.add(root, header, 0);
 
@@ -137,14 +138,15 @@ public final class MainActivity extends Activity {
         inSettings = false;
         createScreen("Renzy DevKit", "Offline developer utilities", true);
 
-        final EditText filter = ui.input("Search tools", 1, 80, false);
+        final EditText filter = ui.searchInput("Search tools");
         filter.setText(search);
         ui.add(body, filter, 0);
 
-        ui.add(body, ui.text("8 tools", 16, theme.muted, true), 16);
+        final TextView resultCount = ui.text("", 14, theme.muted, true);
+        ui.add(body, resultCount, 16);
         final LinearLayout grid = ui.column();
         ui.add(body, grid, 2);
-        populate(grid, search);
+        resultCount.setText(toolCount(populate(grid, search)));
         filter.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -153,7 +155,7 @@ public final class MainActivity extends Activity {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 search = s.toString();
-                populate(grid, search);
+                resultCount.setText(toolCount(populate(grid, search)));
             }
 
             @Override
@@ -163,10 +165,14 @@ public final class MainActivity extends Activity {
 
         String engine = NativeCore.available()
                 ? "C++ native engine ready" : "C++ engine not loaded";
-        ui.add(body, ui.text(engine + " · Build 001", 12, theme.muted, false), 20);
+        ui.add(body, ui.text(engine + " · Build 002", 12, theme.muted, false), 20);
     }
 
-    private void populate(LinearLayout grid, String input) {
+    private static String toolCount(int count) {
+        return count + (count == 1 ? " tool" : " tools");
+    }
+
+    private int populate(LinearLayout grid, String input) {
         grid.removeAllViews();
         String query = input.trim().toLowerCase(Locale.ROOT);
         int width = getResources().getConfiguration().screenWidthDp;
@@ -184,14 +190,33 @@ public final class MainActivity extends Activity {
             }
             LinearLayout card = ui.card();
             card.setBackground(ui.ripple(theme.panel, theme.border, 18));
-            TextView symbol = ui.text(tool.symbol, 20, theme.accent, true);
-            symbol.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-            symbol.setGravity(Gravity.CENTER);
-            symbol.setBackground(ui.shape(theme.selected, 0, 10));
-            card.addView(symbol, new LinearLayout.LayoutParams(ui.dp(46), ui.dp(42)));
-            ui.add(card, ui.text(tool.title, 17, theme.text, true), 12);
-            ui.add(card, ui.text(tool.description, 13, theme.muted, false), 7);
-            card.setMinimumHeight(ui.dp(156));
+            card.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+            ImageView symbol = ui.toolIcon(tool);
+            TextView title = ui.text(tool.title, 16, theme.text, true);
+            TextView description = ui.text(tool.description, 13, theme.muted, false);
+            if (columns == 1) {
+                LinearLayout line = ui.row();
+                line.addView(symbol, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
+                LinearLayout labels = ui.column();
+                ui.add(labels, title, 0);
+                ui.add(labels, description, 5);
+                ui.weighted(line, labels, 12);
+                ImageView arrow = ui.icon(R.drawable.ic_chevron_right, theme.accent);
+                LinearLayout.LayoutParams arrowParams = new LinearLayout.LayoutParams(
+                        ui.dp(24), ui.dp(24)
+                );
+                arrowParams.leftMargin = ui.dp(8);
+                line.addView(arrow, arrowParams);
+                ui.add(card, line, 0);
+            } else {
+                card.addView(symbol, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
+                title.setGravity(Gravity.CENTER);
+                title.setMinLines(2);
+                description.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+                description.setMinLines(2);
+                ui.add(card, title, 10);
+                ui.add(card, description, 4);
+            }
             card.setContentDescription(tool.title + ". " + tool.description);
             card.setClickable(true);
             card.setFocusable(true);
@@ -201,19 +226,21 @@ public final class MainActivity extends Activity {
                     showTool(tool);
                 }
             });
-            ui.weighted(row, card, visible % columns == 0 ? 0 : 10);
+            ui.weightedTile(row, card, visible % columns == 0 ? 0 : 10);
             visible++;
         }
+        int matches = visible;
         if (visible == 0) {
             ui.add(grid, ui.text("No tools match your search.", 14,
                     theme.muted, false), 16);
         } else if (visible % columns != 0) {
             while (visible % columns != 0) {
                 View spacer = new View(this);
-                ui.weighted(row, spacer, 10);
+                ui.weightedTile(row, spacer, 10);
                 visible++;
             }
         }
+        return matches;
     }
 
     private void showTool(ToolSpec tool) {
@@ -241,8 +268,15 @@ public final class MainActivity extends Activity {
             ui.add(description, ui.text(option.label, 18, theme.text, true), 0);
             ui.add(description, ui.text(option.description, 13, theme.muted, false), 5);
             ui.weighted(line, description, 12);
-            TextView choice = ui.text(option == theme ? "✓" : "›", 24, theme.accent, true);
-            line.addView(choice);
+            ImageView choice = ui.icon(
+                    option == theme ? R.drawable.ic_check : R.drawable.ic_chevron_right,
+                    theme.accent
+            );
+            LinearLayout.LayoutParams choiceParams = new LinearLayout.LayoutParams(
+                    ui.dp(24), ui.dp(24)
+            );
+            choiceParams.leftMargin = ui.dp(8);
+            line.addView(choice, choiceParams);
             ui.add(card, line, 0);
             card.setContentDescription(option.label
                     + (option == theme ? ", selected" : ", select theme"));
