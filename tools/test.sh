@@ -12,11 +12,17 @@ if ! command -v javac >/dev/null; then
 fi
 "${compiler[@]}" -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror \
     -I"$cpp" "$cpp/devkit_core.cpp" tests/core_test.cpp -o "$tmp/core_test"
+"${compiler[@]}" -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror \
+    -I"$cpp" "$cpp/extra_core.cpp" tests/extra_core_test.cpp \
+    -o "$tmp/extra_core_test"
+"$tmp/extra_core_test"
 "$tmp/core_test"
 "${javac[@]}" -source 8 -target 8 -Xlint:-options -encoding UTF-8 -d "$tmp" \
     "$src/JavaTools.java" "$src/JsonFormatter.java" "$src/NativeCore.java" \
-    "$src/DevKitTheme.java" "$src/ToolSpec.java" tests/JavaToolsTest.java
+    "$src/DevKitTheme.java" "$src/ToolSpec.java" "$src/ExtraTools.java" \
+    tests/JavaToolsTest.java tests/ExtraToolsTest.java
 java -cp "$tmp" com.renzy.devkit.JavaToolsTest
+java -cp "$tmp" com.renzy.devkit.ExtraToolsTest
 "${javac[@]}" -d "$tmp" tests/ParseSources.java
 java -cp "$tmp" ParseSources "$src/"*.java
 python3 - <<'PY'
