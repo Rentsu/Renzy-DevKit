@@ -1,0 +1,8 @@
+C++ assertions passed: 8572
+Java assertions passed: 4563
+Java source files parsed: 8
+XML files parsed: 4
+Total host assertions: 13135
+C++ AddressSanitizer / UndefinedBehaviorSanitizer: passed (8572 repeated assertions).
+LeakSanitizer disabled because the host runs under ptrace.
+Android SDK/NDK build, JNI integration, and device QA: pending.
