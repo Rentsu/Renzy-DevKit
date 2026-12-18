@@ -107,6 +107,12 @@ final class DevKitUi {
             case HASH: resource = R.drawable.ic_hash; break;
             case UUID: resource = R.drawable.ic_uuid; break;
             case COLOR: resource = R.drawable.ic_color; break;
+            case URL: resource = R.drawable.ic_url; break;
+            case TIMESTAMP: resource = R.drawable.ic_timestamp; break;
+            case JWT: resource = R.drawable.ic_jwt; break;
+            case HTML: resource = R.drawable.ic_html; break;
+            case INSPECT: resource = R.drawable.ic_inspect; break;
+            case HEX: resource = R.drawable.ic_hex; break;
             default: throw new IllegalArgumentException("Unknown tool");
         }
         ImageView image = icon(resource, theme.accent);

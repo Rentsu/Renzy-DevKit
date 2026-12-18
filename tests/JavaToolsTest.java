@@ -128,7 +128,7 @@ public final class JavaToolsTest {
             check(DevKitTheme.fromId(theme.id) == theme, "theme persistence");
         }
         check(DevKitTheme.fromId("unknown") == DevKitTheme.ARCADE, "theme fallback");
-        check(ToolSpec.values().length == 8, "eight tools");
+        check(ToolSpec.values().length == 14, "fourteen tools");
         if (!NativeCore.available()) {
             try {
                 NativeCore.base64("test", false, false);

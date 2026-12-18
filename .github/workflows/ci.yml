@@ -1,0 +1,20 @@
+name: Host tests
+
+on:
+  push:
+    branches:
+      - feat/devkit-v0.1.2-build003
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: C++ Java and static resource tests
+        run: bash tools/test.sh
